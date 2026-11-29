@@ -117,7 +117,7 @@ I added a transfer function at the input of the S of the valve, with the intenti
 Basing myself on the doc of the Moog761, I can an approximate of the transfer function of the servo valve by looking at the Bode diagrams.
 The diagrams were "Measured with 40 % signal amplitude, at 3,000 psi (210 bar) pilot or operating pressure, fluid viscosity of 24 cSt, and fluid temperature of 104 °F (40 °C)".
 As a limitation, I tested the transfer function with 35 bar and 32cSt.
-I based myself on the H19G that at 140Hz it has -3dB, 90 deg phase lag at 230Hz and a step response of 3ms.
+I based myself on the H19JOGM4VPL that at 140Hz it has -3dB, 90 deg phase lag at 230Hz and a step response of 3ms.
 I assume the transfer function isn't of first order because they never reach 90° phase lag.
 I assume it is of second order, due to the manufacturers indicating the frecuency that causes the 90 deg phase lag, which is important for second order functions, because it indicates the natural frequency of the transfer function.
 By doing some back tracking, I got the transfer function.
@@ -148,7 +148,82 @@ I assigned a certain mass to represent all the mass of the needed to be move wit
 With 0.01kg in mind, we find k with k/m = 2088406 => k = 20884.06 N/m.
 With 0.01kg in mind, we find c with c/m = 3005 => c = 30.05 Ns/m.
 Finally, I fix the input unit conversion. 
-A step of 1N was divided by 20884.06 due to when time tends to infinity, s = 0, so we have (1/m)/(k/m) which gives 1/k => 1N/20884.06N/m => 47.9microm.
+A step of 1N was divided by 20884.06 due to when at steady state time tends to infinity, s = 0, so we have (1/m)/(k/m) which gives 1/k => 1N/20884.06N/m => 47.9microm.
 So the input is multiplied by a gain of 20884.06 to make the input and output 1 to 1 ratio.
 
 The mass-spring-damper system gives the same output with the same input. 
+
+Entry 4: 1:49am
+
+Now I integrate the electrical system. 
+The servo valves are supplied current, which passes trough it's coils around the armature, and in turn makes the flapper-nozzle move.
+That means I have to supply this said current to the servo valve.
+
+Checking the specifications for the H19JOGM4VPL, it is a single coil that requires 40mA, has 80 Ohm coil resistance, and it has a 0.22H inductance.
+This means I need a single inductor with a resistance in series to represent the coil resistance.
+To get the 40mA needed, I need to supply a certain amount of voltage to the circuit.
+
+When doing the transfer function of the RL circuit, we get (1/R) / ((L/R)s + 1).
+
+==================================================
+INDUCTOR
+==================================================
+[Main]
+- Inductance: 0.22 H
+- Tolerance application: None - use nominal value
+- Series resistance: 0 Ohm
+- Parallel conductance: 1e-9 1/Ohm
+
+Operating Limits, Initial Targets, Nominal Values, and Faults predetermined.
+
+
+==================================================
+RESISTOR
+==================================================
+[Parameters]
+- Resistance: 80 Ohm
+
+Initial Targets and Nominal Values predetermined
+
+The 40 mA, 80 Ω and 0.22 H come from the L coil row of the catalog's coil table (page 13), and that the valve has two coils but only one is modeled.
+the series resistance of 0 is intentional because the resistor is a separate block. One sentence covers it.
+
+
+A step of 1V was divided by 80 due to at steady state time tends to infinity, s = 0, so we have (1/R) which gives 1/R => 1V/80Ohm => 0.0125A.
+So to get the 40mA, we do 40mA = V/80Ohm => 3.2V.
+The input needed to reach the 40mA is 3.2V. 
+
+When testing, it did give 40mA when a 3.2V was supplied. It reached 40mA in roughly 12ms, meaning it is way slower than the step response of the valve of aproximately 5ms.
+It is normal that the time of the whole system would increase to reach the 0.0075mm displacement for the spool, since we are driving the coils by voltage, not by current.
+
+Now, I created the transfer function of the electrical system, and connected it behind the transfer function of the valve. 
+
+==================================================
+TRANSFER FCN (First / Electrical System)
+==================================================
+- Numerator coefficients: [0.0125]
+- Denominator coefficients: [0.0275 1]
+- Parameter tunability: Auto
+- Absolute tolerance: auto
+- State Name: ''
+
+
+==================================================
+TRANSFER FCN ("Transfer function of servo valve")
+==================================================
+- Numerator coefficients: [2088406]
+- Denominator coefficients: [1 3005 2088406]
+- Parameter tunability: Auto
+- Absolute tolerance: auto
+- State Name: ''
+
+The step input would be of 3.2, to represent the voltage.
+A gain was placed in between the transfer functions in order to convert the mA to m. 
+I made a conversion of 0.0075/0.04 = 0.1875 to get 40mA to 0.0075mm.
+
+I also connected the RL circuit to the mass-spring-damper system, adding the 0.1875 gain, making the total conversion from the electrical circuit to the mechanical circuit of 0.187 * 20884.06 = 3916 N/A
+
+We can observe that the responses of the transfer functions and their models are the same. 
+
+
+ 
