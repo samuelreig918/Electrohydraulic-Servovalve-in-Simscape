@@ -243,5 +243,101 @@ When supplied 0V, 0L/min was seen in the Orifice A and B
 Added the Bode Plot, with input of 1.6V so that the system doesn't start at 0, and snapshot times at 0.2 for the same reason. 
 We can observe that the system amplifies by 16dB frequencies up to 200 rad/s before it starts reducing the signals.
 It reaches to -270, meaning it is a third order transfer function.
-It reaches 135° phase lag at 1000 rad/s. 
+It reaches 135° phase lag at 1000 rad/s.
+It reaches -3dB at approximately 1050 rad/s. 
+
+
+
+Entry 7: 5:02am
+
+Added the double acting actuator with a mass and a damper to it.
+I only considered the damper, because a spring would imply that the load has an elastic element making a force based on the displacement.
+I based my piston's parameters on the parameters used on the Research on High-Precision Position Control of Valve-Controlled Cylinders Based on Variable Structure Control by Bingwei Gao * , Wei Zhang, Lintao Zheng and Hongjian Zhao.
+Mass of 25kg, piston stroke of 0.1m, piston's areas of 0.001m^2, and damper of 4000Ns/m.
+
+At 3.2V, it takes close to 4.5 seconds for the piston to reach it's full stroke. 
+The flow rate of Orifice A shoots up to 19L/min, but then lowers immediately to around 14L/min because the 35bar gets splitted for P-A and B-T.
+This is shown by flow rate = Area * Discharge * sqrt(2 * 35/2 / density of ISO VG32 (Mobil univis N 32) of 876 kg/m³) = 13.4L/min aprox.
+I elevate the pressure to 70 bar, in hopes of having 35 bar in each orifice, but they sit at 30bar aproximately.
+The piston rapidness elevates, and it reaches 0.1m stroke at less than 0.5s.
+Orifice A and B mirror between themselves the flow rates.
+
+At -3.2V, the flow doesn't have anywhere to go, because the piston is already retracted. So we just observe the initial spike of flow rate and piston stroke
+
+I added a Pulse generator, of 3.2V and we can observe the piston's stroke augment with each pulse.
+The flow rates turn on and off very quickly.
+
+I finally combined the first pulse generator with a -3.2V, and we can see how the piston extends and retracts itself back to 0m.
+
+
+| Omitted                  | What it is                                                                                                                                                                                               | Why left out                       |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- |
+| Hysteresis, threshold    | Response depends on the direction of approach, and tiny commands don't move the spool. The catalog lists typical values of 3.0 and 0.5 Moog-ServoValves-761Series-Catalog-en.pdf (units lost in my copy) | Small, and needs a nonlinear model |
+| Temperature              | Oil viscosity and coil resistance change with temperature                                                                                                                                                | Held at 40 °C                      |
+| Flapper-nozzle stage     | The first hydraulic stage that moves the spool                                                                                                                                                           | Lumped into the mass-spring-damper |
+| Back-EMF                 | Motion induces voltage in the coil                                                                                                                                                                       | Partly in the apparent inductance  |
+| Leakage                  | Small flow past the spool at neutral                                                                                                                                                                     | Set to a negligible value          |
+| Load spring and feedback | An elastic load and position control                                                                                                                                                                     | Not part of the assignment         |
+
+==================================================
+PULSE GENERATOR
+==================================================
+[Parameters]
+- Pulse type: Time based
+- Time (t): Use simulation time
+- Amplitude: 3.2
+- Period (secs): 4
+- Pulse Width (% of period): 2.5
+- Phase delay (secs): 5
+- Interpret vector parameters as 1-D: Checked
+```[cite: 13]
+
+
+==================================================
+PULSE GENERATOR (Pulse Generator1)
+==================================================
+[Parameters]
+- Pulse type: Time based
+- Time (t): Use simulation time
+- Amplitude: -3.2
+- Period (secs): 4
+- Pulse Width (% of period): 2.5
+- Phase delay (secs): 2.5
+- Interpret vector parameters as 1-D: Checked
+
+
+
+==================================================
+TRANSLATIONAL DAMPER (Translational Damper2)
+==================================================
+[Main]
+- Damping coefficient: 4000 N*s/m
+
+Notas: Thermal Port y Faults contraídos.
+
+
+==================================================
+MASS (Mass2)
+==================================================
+[Parameters]
+- Mass: 25 kg
+- Number of graphical ports: 1
+
+Notas: Initial Targets y Nominal Values contraídos.
+
+
+==================================================
+DOUBLE-ACTING ACTUATOR (IL)
+==================================================
+[Actuator]
+- Same fluid on both sides: Marcado
+- Mechanical orientation: Pressure at A causes positive displacement of R relative to C
+- Piston cross-sectional area in chamber A: 0.001 m^2
+- Piston cross-sectional area in chamber B: 0.001 m^2
+- Piston stroke: 0.1 m
+- Dead volume in chamber A: 1e-5 m^3
+- Dead volume in chamber B: 1e-5 m^3
+- Environment pressure specification: Atmospheric pressure
+
+
 
