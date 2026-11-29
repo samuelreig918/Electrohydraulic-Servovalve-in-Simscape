@@ -66,7 +66,7 @@ Notes: Entrained Air collapsed.
 [Model Parameterization]
 - Area characteristics: Identical for all flow paths
 - Orifice parameterization: Linear - Area vs. spool travel
-- Spool travel between closed and open orif...: 0.005 m
+- Spool travel between closed and open orif...: 0.0075 m
 - Maximum orifice area: 5.5 mm^2
 - Leakage area: 1e-10 m^2
 - Cross-sectional area at ports P, T, A and B: inf m^2
@@ -105,6 +105,31 @@ PS SINE WAVE
 
 Results: 
 Constant block with 0.0075m
-I got the same 19L/min reading from the pressure source and the orifices. 
+I got 19.1L/min reading from the pressure source and the orifices. 
 Sine block with 1 amplitude
 I got the orifices A and B to take turns. 
+
+
+Entry 2 8:53pm
+
+The responses of the flow rate was instant, which isn't real. 
+I added a transfer function at the input of the S of the valve, with the intention of it affecting the flow rate of the outputs.
+Basing myself on the doc of the Moog761, I can an approximate of the transfer function of the servo valve by looking at the Bode diagrams.
+The diagrams were "Measured with 40 % signal amplitude, at 3,000 psi (210 bar) pilot or operating pressure, fluid viscosity of 24 cSt, and fluid temperature of 104 °F (40 °C)".
+I based myself on the H19G that at 140Hz it has -3dB, 90 deg phase lag at 230Hz and a step response of 3ms.
+I assume the transfer function isn't of first order because they never reach 90° phase lag.
+I assume it is of second order, due to the manufacturers indicating the frecuency that causes the 90 deg phase lag, which is important for second order functions, because it indicates the natural frequency of the transfer function.
+By doing some back tracking, I got the transfer function.
+The equation: Magnitude = 20 log10(Magnitude of tf) can be used to get the "Magnitude of tf" if we already have the magnitude, which is -3dB.
+-3 = 20 log(Magnitude of tf) => -3 / 20 = log10(Magnitude of tf) => 10^(-3 / 20) = Magnitude of tf => 0.707 = Magnitude of tf
+Then using the equation Magnitude of tf = 1 / sqrt((1 - w^2/wn^2)^2 + (2xiw/wn)^2), we isolate xi
+We already have wn: assuming that the 90 phase lag indicates the wn, so 230Hz*2*pi = 1445.132 => 1445 rad/s aprox
+We already have w, because for the Magnitude of tf we have the frequency of 140Hz. 
+(I am not going to write the steps to isolate the value of xi, Perplexity will show the equations in the report).
+Finally we have a value of 1.04 for xi. 
+With that the transfer function that represents the servo valve system is 2088406 / (s^2 + 3005s + 2088406).
+Right now the transfer function takes in meters, and outputs meters, it still doesn't have the conversion from current to meters.
+
+I tested the transfer function with a step, and it does have a response time of 3ms at 91% of the gain. 
+I also tested it in the valve, with a step of 0.0075, to represent the command to fully open the valve, and it also reached the 91% of 19.1L/min in at 3ms.
+This transfer function represents the current-to-spool-position dynamics, but I will use this transfer function to help represent the flapper-nozzle system that will actuate the valve.
