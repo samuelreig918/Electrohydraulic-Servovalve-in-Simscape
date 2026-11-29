@@ -231,8 +231,17 @@ We can observe that the responses of the transfer functions and their models are
 Entry 5: 3:33am 
 
 I connected the RL circuit to the mass-spring-damper system, and it worked.
-When supplied 3.2V positive voltage, 19L/min was seen in the Orifice A, and non in Orifice B
-When supplied -3.2V positive voltage, 19L/min was seen in the Orifice B, and non in Orifice A.
+As a converter from electrical-to-mechanical I used a current sensor, and converted it's A unit to N with the 0.1875 and 20884.06 gains.
+When supplied 3.2V positive voltage, 19L/min was seen in the Orifice A, and none in Orifice B
+When supplied -3.2V negative voltage, 19L/min was seen in the Orifice B, and none in Orifice A.
 When supplied a 3.2V sine voltage of 1Hz, both orifices take turns to reach 19L/min, like in the first examples.
 
+
+Entry 6: 4:16am
+
+When supplied 0V, 0L/min was seen in the Orifice A and B
+Added the Bode Plot, with input of 1.6V so that the system doesn't start at 0, and snapshot times at 0.2 for the same reason. 
+We can observe that the system amplifies by 16dB frequencies up to 200 rad/s before it starts reducing the signals.
+It reaches to -270, meaning it is a third order transfer function.
+It reaches 135° phase lag at 1000 rad/s. 
 
