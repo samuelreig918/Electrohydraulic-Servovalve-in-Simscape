@@ -158,6 +158,7 @@ Entry 4: 1:49am
 Now I integrate the electrical system. 
 The servo valves are supplied current, which passes trough it's coils around the armature, and in turn makes the flapper-nozzle move.
 That means I have to supply this said current to the servo valve.
+Eventhough the valve has two coils I only model one 
 
 Checking the specifications for the H19JOGM4VPL, it is a single coil that requires 40mA, has 80 Ohm coil resistance, and it has a 0.22H inductance.
 This means I need a single inductor with a resistance in series to represent the coil resistance.
@@ -185,16 +186,16 @@ RESISTOR
 
 Initial Targets and Nominal Values predetermined
 
-The 40 mA, 80 Ω and 0.22 H come from the L coil row of the catalog's coil table (page 13), and that the valve has two coils but only one is modeled.
-the series resistance of 0 is intentional because the resistor is a separate block. One sentence covers it.
+The 40 mA, 80 Ω and 0.22 H come from the L coil row of the catalog's coil table (page 13).
+The series resistance of 0 is intentional because the resistance is represented as separate block. 
 
 
 A step of 1V was divided by 80 due to at steady state time tends to infinity, s = 0, so we have (1/R) which gives 1/R => 1V/80Ohm => 0.0125A.
 So to get the 40mA, we do 40mA = V/80Ohm => 3.2V.
 The input needed to reach the 40mA is 3.2V. 
 
-When testing, it did give 40mA when a 3.2V was supplied. It reached 40mA in roughly 12ms, meaning it is way slower than the step response of the valve of aproximately 5ms.
-It is normal that the time of the whole system would increase to reach the 0.0075mm displacement for the spool, since we are driving the coils by voltage, not by current.
+When testing, it did give 40mA when a 3.2V was supplied. It reached 40mA in roughly 12ms, meaning it is way slower than the step response of the valve of aproximately 99% of 5ms.
+It is normal that the time of the whole system would increase to reach the 0.0075m displacement for the spool, since we are driving the coils by voltage, not by current.
 
 Now, I created the transfer function of the electrical system, and connected it behind the transfer function of the valve. 
 
@@ -202,7 +203,7 @@ Now, I created the transfer function of the electrical system, and connected it 
 TRANSFER FCN (First / Electrical System)
 ==================================================
 - Numerator coefficients: [0.0125]
-- Denominator coefficients: [0.0275 1]
+- Denominator coefficients: [0.00275 1]
 - Parameter tunability: Auto
 - Absolute tolerance: auto
 - State Name: ''
@@ -227,3 +228,11 @@ We can observe that the responses of the transfer functions and their models are
 
 
  
+Entry 5: 3:33am 
+
+I connected the RL circuit to the mass-spring-damper system, and it worked.
+When supplied 3.2V positive voltage, 19L/min was seen in the Orifice A, and non in Orifice B
+When supplied -3.2V positive voltage, 19L/min was seen in the Orifice B, and non in Orifice A.
+When supplied a 3.2V sine voltage of 1Hz, both orifices take turns to reach 19L/min, like in the first examples.
+
+
