@@ -14,7 +14,7 @@ Placing a constant pressure source of 35 bar to check that the system behaves th
 Placed a volumetric flow rate sensor out of the pressure source to detect if liquid is flowing and if at 19L/min.
 I am multiplying the volumetric flow sensor value by 60000 to convert the m^3/s to L/min.
 
-Based on the Moog761 document, we can get the maximum orifice area with the equation of Area = flow rate / Discharge * sqrt(2 * pressure * density of ISO VG32 (Mobil univis N 32) of 876 kg/m³) which was around 5.46mm^2, rounded to 5.5mm^2.
+Based on the Moog761 document, we can get the maximum orifice area with the equation of Area = flow rate / (Discharge * sqrt(2 * pressure / density of ISO VG32 (Mobil univis N 32) of 876 kg/m³)) which was around 5.54mm^2, rounded to 5.5mm^2.
 The spool travel distance I left it with 7.5mm, so that as soon as it starts moving it already starts letting liquid pass.
 Everyrhing from in the valve parameters from leakage down to smoothing factor, I left predetermined, since the goal is to simplify the model.As well as the entrained air.
 
@@ -116,6 +116,7 @@ The responses of the flow rate was instant, which isn't real.
 I added a transfer function at the input of the S of the valve, with the intention of it affecting the flow rate of the outputs.
 Basing myself on the doc of the Moog761, I can an approximate of the transfer function of the servo valve by looking at the Bode diagrams.
 The diagrams were "Measured with 40 % signal amplitude, at 3,000 psi (210 bar) pilot or operating pressure, fluid viscosity of 24 cSt, and fluid temperature of 104 °F (40 °C)".
+As a limitation, I tested the transfer function with 35 bar and 32cSt.
 I based myself on the H19G that at 140Hz it has -3dB, 90 deg phase lag at 230Hz and a step response of 3ms.
 I assume the transfer function isn't of first order because they never reach 90° phase lag.
 I assume it is of second order, due to the manufacturers indicating the frecuency that causes the 90 deg phase lag, which is important for second order functions, because it indicates the natural frequency of the transfer function.
@@ -133,3 +134,21 @@ Right now the transfer function takes in meters, and outputs meters, it still do
 I tested the transfer function with a step, and it does have a response time of 3ms at 91% of the gain. 
 I also tested it in the valve, with a step of 0.0075, to represent the command to fully open the valve, and it also reached the 91% of 19.1L/min in at 3ms.
 This transfer function represents the current-to-spool-position dynamics, but I will use this transfer function to help represent the flapper-nozzle system that will actuate the valve.
+
+Entry 3: 12:21am
+
+Passed the transfer function that represents the current-to-spool-position dynamics into a physical model of a mass-spring-damper system.
+The reason to represent it with a mass-spring-damper is because the current received applies a force onto the whole system which has a mass represented by the individual masses of the spool, armature, and flapper-nozzle, which makes it to physicaly move them, which in turn also tells the spool how much to move.
+The input is a current which applies a force, and the output is the position moved for the spool.
+We use the same natural frequency and damping ratio for the mass-spring-damper 
+
+
+A mass-spring-damper is represented with the following ft: (1/m)/(s^2 + (b/m)* s + k/m)
+I assigned a certain mass to represent all the mass of the needed to be move with 10grams, since the components to be moved are really small, so I assume a small weight.
+With 0.01kg in mind, we find k with k/m = 2088406 => k = 20884.06 N/m.
+With 0.01kg in mind, we find c with c/m = 3005 => c = 30.05 Ns/m.
+Finally, I fix the input unit conversion. 
+A step of 1N was divided by 20884.06 due to when time tends to infinity, s = 0, so we have (1/m)/(k/m) which gives 1/k => 1N/20884.06N/m => 47.9microm.
+So the input is multiplied by a gain of 20884.06 to make the input and output 1 to 1 ratio.
+
+The mass-spring-damper system gives the same output with the same input. 
