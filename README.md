@@ -1,2 +1,2 @@
 # Electrohydraulic-Servovalve-in-Simscape
-Proyecto académico para la materia de Sistemas Dinámicos: modelar el funcionamiento de una servo válvula electrohidráulica en Simscape
+Academic project for the subject of Dynamic Systems: modeling the operation of an electrohydraulic servovalve in Simscape
